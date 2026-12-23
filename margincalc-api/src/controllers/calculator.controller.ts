@@ -41,6 +41,7 @@ export const calculate = async (req: Request, res: Response) => {
         listPrice: d.listPrice ?? 0,
         flashSalePrice: d.flashSalePrice ?? null,
         voucherAmount: d.voucherAmount ?? 0,
+        quantity: d.quantity ?? 1,
       },
       platform,
       target,

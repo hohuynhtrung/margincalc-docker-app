@@ -57,6 +57,7 @@ export interface Analysis {
   marginBasis: "NET_REVENUE";
   overallStatus: MarginStatus;
   scenarios: Scenario[];
+  quantity: number;
 }
 
 export interface Item {
@@ -71,6 +72,7 @@ export interface Item {
   platform: Platform | null;
   analysis: Analysis | null;
   createdAt: string;
+  quantity: number;
 }
 
 export interface ItemPayload {
@@ -81,6 +83,7 @@ export interface ItemPayload {
   flashSalePrice: number | null;
   voucherAmount: number;
   platformId: number | null;
+  quantity: number;
 }
 
 export interface CalculatePayload {
@@ -90,4 +93,5 @@ export interface CalculatePayload {
   flashSalePrice: number | null;
   voucherAmount: number;
   targetMarginPercent?: number;
+  quantity: number;
 }

@@ -1,8 +1,12 @@
 import { useState, type FormEvent } from "react";
 import Modal from "../common/Modal";
-import FormField, { NumberInput, inputClass } from "../common/FormField";
+import FormField, {
+  MoneyInput,
+  NumberInput,
+  inputClass,
+} from "../common/FormField";
 import { itemService } from "../../services/itemService";
-import { toInt } from "../../utils/format";
+import { formatVnd, toInt } from "../../utils/format";
 import type { Item, ItemPayload, Platform } from "../../types";
 
 interface Props {
@@ -22,6 +26,7 @@ export default function SkuFormModal({
     name: item?.name ?? "",
     skuCode: item?.skuCode ?? "",
     platformId: String(item?.platformId ?? platforms[0]?.id ?? ""),
+    quantity: String(item?.quantity ?? 1),
     costPrice: item ? String(item.costPrice) : "",
     listPrice: item ? String(item.listPrice) : "",
     flashSalePrice:
@@ -34,6 +39,9 @@ export default function SkuFormModal({
   const set = (key: keyof typeof form) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
+  const quantity = Math.max(1, toInt(form.quantity));
+  const hasFlash = form.flashSalePrice.trim() !== "";
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
@@ -45,10 +53,10 @@ export default function SkuFormModal({
       name: form.name.trim(),
       skuCode: form.skuCode.trim() || null,
       platformId: form.platformId ? Number(form.platformId) : null,
+      quantity,
       costPrice: toInt(form.costPrice),
       listPrice: toInt(form.listPrice),
-      flashSalePrice:
-        form.flashSalePrice.trim() === "" ? null : toInt(form.flashSalePrice),
+      flashSalePrice: hasFlash ? toInt(form.flashSalePrice) : null,
       voucherAmount: toInt(form.voucherAmount),
     };
 
@@ -100,35 +108,57 @@ export default function SkuFormModal({
               ))}
             </select>
           </FormField>
-          <FormField label="Giá vốn">
-            <NumberInput
-              value={form.costPrice}
-              onChange={set("costPrice")}
-              suffix="₫"
-            />
+
+          <FormField
+            label="Số lượng sản phẩm trong SKU (combo)"
+            hint="Mặc định 1. Giá bên dưới nhập cho 1 sản phẩm, hệ thống tự nhân với số lượng."
+            className="sm:col-span-2"
+          >
+            <NumberInput value={form.quantity} onChange={set("quantity")} />
           </FormField>
-          <FormField label="Giá gốc (niêm yết)">
-            <NumberInput
-              value={form.listPrice}
-              onChange={set("listPrice")}
-              suffix="₫"
-            />
+
+          <FormField label="Giá vốn / 1 sản phẩm">
+            <MoneyInput value={form.costPrice} onChange={set("costPrice")} />
           </FormField>
-          <FormField label="Giá flash sale" hint="Bỏ trống = bằng giá gốc">
-            <NumberInput
+          <FormField label="Giá gốc / 1 sản phẩm">
+            <MoneyInput value={form.listPrice} onChange={set("listPrice")} />
+          </FormField>
+          <FormField
+            label="Giá flash sale / 1 sản phẩm"
+            hint="Bỏ trống = bằng giá gốc"
+          >
+            <MoneyInput
               value={form.flashSalePrice}
               onChange={set("flashSalePrice")}
-              suffix="₫"
             />
           </FormField>
-          <FormField label="Voucher shop chịu">
-            <NumberInput
+          <FormField
+            label="Voucher shop chịu"
+            hint="Tính cho cả đơn, không nhân số lượng"
+          >
+            <MoneyInput
               value={form.voucherAmount}
               onChange={set("voucherAmount")}
-              suffix="₫"
             />
           </FormField>
         </div>
+
+        {quantity > 1 && (
+          <div className="rounded-lg bg-brand-50 p-3 text-sm text-brand-800">
+            <p className="font-semibold">Combo × {quantity}</p>
+            <p>
+              Giá vốn: {formatVnd(toInt(form.costPrice) * quantity)} · Giá gốc:{" "}
+              {formatVnd(toInt(form.listPrice) * quantity)}
+              {hasFlash && (
+                <>
+                  {" "}
+                  · Flash sale:{" "}
+                  {formatVnd(toInt(form.flashSalePrice) * quantity)}
+                </>
+              )}
+            </p>
+          </div>
+        )}
 
         {error && (
           <p className="text-sm font-medium text-accent-600">{error}</p>

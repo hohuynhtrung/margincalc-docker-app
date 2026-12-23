@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import PageHeader from "../components/common/PageHeader";
 import FormField, {
+  MoneyInput,
   NumberInput,
   inputClass,
 } from "../components/common/FormField";
@@ -20,6 +21,7 @@ export default function CalculatorPage() {
   const { platforms } = usePlatforms();
 
   const [platformId, setPlatformId] = useState("");
+  const [quantity, setQuantity] = useState("1");
   const [costPrice, setCostPrice] = useState("");
   const [listPrice, setListPrice] = useState("");
   const [flashSalePrice, setFlashSalePrice] = useState("");
@@ -40,6 +42,7 @@ export default function CalculatorPage() {
     if (!skuParam) return;
     const item = items.find((i) => i.id === Number(skuParam));
     if (!item) return;
+    setQuantity(String(item.quantity));
     setCostPrice(String(item.costPrice));
     setListPrice(String(item.listPrice));
     setFlashSalePrice(
@@ -61,6 +64,7 @@ export default function CalculatorPage() {
       try {
         const data = await calculatorService.calculate({
           platformId: Number(platformId),
+          quantity: Math.max(1, toInt(quantity)),
           costPrice: toInt(costPrice),
           listPrice: toInt(listPrice),
           flashSalePrice:
@@ -78,6 +82,7 @@ export default function CalculatorPage() {
     return () => clearTimeout(handle);
   }, [
     platformId,
+    quantity,
     costPrice,
     listPrice,
     flashSalePrice,
@@ -126,25 +131,29 @@ export default function CalculatorPage() {
             </select>
           </FormField>
 
-          <FormField label="Giá vốn">
-            <NumberInput value={costPrice} onChange={setCostPrice} suffix="₫" />
+          <FormField
+            label="Số lượng sản phẩm (combo)"
+            hint="Giá bên dưới nhập cho 1 sản phẩm, tự nhân với số lượng"
+          >
+            <NumberInput value={quantity} onChange={setQuantity} />
           </FormField>
-          <FormField label="Giá gốc (niêm yết)">
-            <NumberInput value={listPrice} onChange={setListPrice} suffix="₫" />
+          <FormField label="Giá vốn / 1 sản phẩm">
+            <MoneyInput value={costPrice} onChange={setCostPrice} />
           </FormField>
-          <FormField label="Giá flash sale" hint="Bỏ trống = bằng giá gốc">
-            <NumberInput
-              value={flashSalePrice}
-              onChange={setFlashSalePrice}
-              suffix="₫"
-            />
+          <FormField label="Giá gốc (niêm yết) / 1 sản phẩm">
+            <MoneyInput value={listPrice} onChange={setListPrice} />
           </FormField>
-          <FormField label="Voucher shop chịu">
-            <NumberInput
-              value={voucherAmount}
-              onChange={setVoucherAmount}
-              suffix="₫"
-            />
+          <FormField
+            label="Giá flash sale / 1 sản phẩm"
+            hint="Bỏ trống = bằng giá gốc"
+          >
+            <MoneyInput value={flashSalePrice} onChange={setFlashSalePrice} />
+          </FormField>
+          <FormField
+            label="Voucher shop chịu"
+            hint="Tính cho cả đơn, không nhân số lượng"
+          >
+            <MoneyInput value={voucherAmount} onChange={setVoucherAmount} />
           </FormField>
           <FormField
             label="Biên lợi nhuận mục tiêu"

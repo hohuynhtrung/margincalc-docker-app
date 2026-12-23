@@ -58,16 +58,31 @@ export default function SkuTable({
               <tr key={item.id} className="hover:bg-brand-50/60">
                 <td className="px-4 py-3">
                   <p className="font-semibold text-brand-800">{item.name}</p>
+                  {item.quantity > 1 && (
+                    <span className="ml-2 rounded bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-800">
+                      Combo ×{item.quantity}
+                    </span>
+                  )}
                   <p className="text-xs text-slate-500">
                     {item.skuCode ?? "—"}
                   </p>
                 </td>
                 <td className="px-4 py-3">{item.platform?.name ?? "—"}</td>
                 <td className="px-4 py-3 text-right">
-                  {formatVnd(item.costPrice)}
+                  {formatVnd(item.costPrice * item.quantity)}
+                  {item.quantity > 1 && (
+                    <span className="block text-xs text-slate-500">
+                      {item.quantity} × {formatVnd(item.costPrice)}
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  {formatVnd(item.listPrice)}
+                  {formatVnd(item.listPrice * item.quantity)}
+                  {item.quantity > 1 && (
+                    <span className="block text-xs text-slate-500">
+                      {item.quantity} × {formatVnd(item.listPrice)}
+                    </span>
+                  )}
                 </td>
                 <td
                   className={`px-4 py-3 text-right font-semibold ${

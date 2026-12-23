@@ -439,3 +439,60 @@ describe("analyze - cờ isAuto cho cột Flash sale / Voucher", () => {
     expect(voucher.netProfit).toBe(orig.netProfit);
   });
 });
+
+describe("số lượng sản phẩm / combo", () => {
+  const unit = {
+    costPrice: 100_000,
+    listPrice: 200_000,
+    flashSalePrice: 130_000,
+    voucherAmount: 20_000,
+  };
+
+  it("mặc định quantity = 1, không đổi kết quả cũ", () => {
+    const a = analyze(unit, tiktok());
+    const b = analyze({ ...unit, quantity: 1 }, tiktok());
+    expect(a.quantity).toBe(1);
+    expect(b.scenarios).toEqual(a.scenarios);
+  });
+
+  it("combo x3: giá vốn, giá gốc, flash sale tự nhân 3; voucher và phí cố định/đóng gói tính theo đơn", () => {
+    const r = analyze({ ...unit, quantity: 3 }, tiktok());
+    const [orig, flash, voucher] = r.scenarios;
+    expect(r.quantity).toBe(3);
+    expect(orig.price).toBe(600_000);
+    expect(orig.costPrice).toBe(300_000);
+    expect(flash.price).toBe(390_000);
+    expect(voucher.voucher).toBe(20_000); // không nhân
+    expect(orig.packagingCost).toBe(2_000); // không nhân
+    // 600.000 - phí (14% = 84.000 + 3.000) - vốn 300.000 - đóng gói 2.000
+    expect(orig.totalFees).toBe(87_000);
+    expect(orig.netProfit).toBe(211_000);
+  });
+
+  it("flash sale để trống thì combo dùng giá gốc x số lượng", () => {
+    const r = analyze(
+      { costPrice: COST, listPrice: 200_000, quantity: 2 },
+      tiktok(),
+    );
+    expect(r.scenarios[1].price).toBe(400_000);
+    expect(r.scenarios[1].isAuto).toBe(true);
+  });
+
+  it("giá hòa vốn / gợi ý là giá của CẢ combo và đạt đúng biên", () => {
+    const r = analyze({ ...unit, quantity: 3 }, tiktok());
+    const f = tiktok();
+    for (const s of r.scenarios) {
+      const e = evaluate(s.suggestedListingPrice!, s.voucher, 300_000, f);
+      expect(e.netProfit * 100).toBeGreaterThanOrEqual(15 * e.revenue);
+      expect(
+        evaluate(s.breakEvenPrice!, s.voucher, 300_000, f).netProfit,
+      ).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("quantity không hợp lệ (0, âm, số lẻ) được đưa về số nguyên >= 1", () => {
+    expect(analyze({ ...unit, quantity: 0 }, tiktok()).quantity).toBe(1);
+    expect(analyze({ ...unit, quantity: -5 }, tiktok()).quantity).toBe(1);
+    expect(analyze({ ...unit, quantity: 2.9 }, tiktok()).quantity).toBe(2);
+  });
+});

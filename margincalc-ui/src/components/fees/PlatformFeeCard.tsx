@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from "react";
 import type { FeeBase, Platform } from "../../types";
 import { platformService } from "../../services/platformService";
-import FormField, { NumberInput, inputClass } from "../common/FormField";
+import FormField, {
+  NumberInput,
+  MoneyInput,
+  inputClass,
+} from "../common/FormField";
 import FeeGroupTag from "../common/FeeGroupTag";
 import { formatPercent, formatVnd, toInt } from "../../utils/format";
 
@@ -149,13 +153,13 @@ export default function PlatformFeeCard({ platform, onSaved }: Props) {
           </FormField>
         ))}
         <FormField label="Phí cố định / đơn">
-          <NumberInput value={fixedFee} onChange={setFixedFee} suffix="₫" />
+          <MoneyInput value={fixedFee} onChange={setFixedFee} />
         </FormField>
         <FormField
           label="Chi phí đóng gói / đơn"
           hint="Tính riêng, không nằm trong phí sàn"
         >
-          <NumberInput value={packaging} onChange={setPackaging} suffix="₫" />
+          <MoneyInput value={packaging} onChange={setPackaging} />
         </FormField>
 
         {/* Chiếm cả hàng để nhãn dài hiển thị đầy đủ */}

@@ -24,10 +24,14 @@ export interface FeeConfig {
 }
 
 export interface CalcInput {
+  /** Giá vốn / giá gốc / giá flash sale của 1 SẢN PHẨM. Hệ thống tự nhân với quantity. */
   costPrice: number;
   listPrice: number;
   flashSalePrice?: number | null;
+  /** Voucher shop chịu cho CẢ ĐƠN (không nhân với số lượng). */
   voucherAmount?: number;
+  /** Số sản phẩm trong 1 đơn/combo, mặc định 1. */
+  quantity?: number;
 }
 
 export interface FeeLine {
@@ -204,7 +208,11 @@ export function analyze(
   fees: FeeConfig,
   targetMarginPercent = DEFAULT_TARGET_MARGIN_PERCENT,
 ) {
-  const cost = input.costPrice;
+  const quantity = Math.max(1, Math.floor(input.quantity ?? 1));
+  const cost = input.costPrice * quantity;
+  const listPrice = input.listPrice * quantity;
+  const flashSalePrice =
+    input.flashSalePrice == null ? null : input.flashSalePrice * quantity;
   const voucher = input.voucherAmount ?? 0;
 
   // isAuto = giá trị của kịch bản này KHÔNG do người dùng nhập mà tự lấy bằng giá gốc
@@ -214,14 +222,14 @@ export function analyze(
     voucher: number;
     isAuto: boolean;
   }[] = [
-    { key: "ORIGINAL", price: input.listPrice, voucher: 0, isAuto: false },
+    { key: "ORIGINAL", price: listPrice, voucher: 0, isAuto: false },
     {
       key: "FLASH_SALE",
-      price: input.flashSalePrice ?? input.listPrice,
+      price: flashSalePrice ?? listPrice,
       voucher: 0,
-      isAuto: input.flashSalePrice == null,
+      isAuto: flashSalePrice == null,
     },
-    { key: "VOUCHER", price: input.listPrice, voucher, isAuto: voucher === 0 },
+    { key: "VOUCHER", price: listPrice, voucher, isAuto: voucher === 0 },
   ];
 
   const scenarios = defs.map((d) => ({
@@ -244,6 +252,7 @@ export function analyze(
   );
 
   return {
+    quantity,
     targetMarginPercent,
     marginBasis: MARGIN_BASIS,
     overallStatus,

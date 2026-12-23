@@ -28,6 +28,8 @@ export default function ScenarioTable({ analysis }: { analysis: Analysis }) {
     s.feeLines.find((l) => l.key === key);
   const rateOf = (key: FeeLineKey) => lineOf(first, key)?.rate ?? null;
 
+  const q = analysis.quantity;
+
   // Chỉ hiện dòng phí sàn đang có giá trị
   const platformRows: Row[] = platformKeys
     .filter((key) =>
@@ -40,7 +42,10 @@ export default function ScenarioTable({ analysis }: { analysis: Analysis }) {
     }));
 
   const rows: Row[] = [
-    { label: "Giá bán", render: (s) => formatVnd(s.price) },
+    {
+      label: q > 1 ? `Giá bán (combo ×${q})` : "Giá bán",
+      render: (s) => formatVnd(s.price),
+    },
     { label: "Voucher shop chịu", render: (s) => formatDeduction(s.voucher) },
     {
       label: "Doanh thu thực nhận",
@@ -67,7 +72,10 @@ export default function ScenarioTable({ analysis }: { analysis: Analysis }) {
       render: (s) => formatDeduction(s.returnBufferFees),
     },
 
-    { label: "Giá vốn", render: (s) => formatDeduction(s.costPrice) },
+    {
+      label: q > 1 ? `Giá vốn (combo ×${q})` : "Giá vốn",
+      render: (s) => formatDeduction(s.costPrice),
+    },
     {
       label: "Chi phí đóng gói",
       render: (s) => formatDeduction(s.packagingCost),

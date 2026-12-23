@@ -6,6 +6,7 @@ export interface ItemInput {
   flashSalePrice?: number | null;
   voucherAmount?: number;
   platformId?: number | null;
+  quantity?: number;
 }
 
 const isMoney = (v: unknown): v is number =>
@@ -51,6 +52,17 @@ export function parseItemInput(
       return { error: "platformId must be a positive integer or null" };
     }
     data.platformId = body.platformId;
+  }
+
+  if (body.quantity !== undefined) {
+    if (
+      !Number.isInteger(body.quantity) ||
+      body.quantity < 1 ||
+      body.quantity > 9999
+    ) {
+      return { error: "quantity must be an integer from 1 to 9999" };
+    }
+    data.quantity = body.quantity;
   }
 
   return { data };
