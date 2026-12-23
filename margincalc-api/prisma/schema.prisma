@@ -13,15 +13,23 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum FeeBase {
+  AFTER_VOUCHER
+  BEFORE_VOUCHER
+}
+
 model Platform {
   id               Int      @id @default(autoincrement())
   code             String   @unique
   name             String
   commissionRate   Float    @default(0)
-  paymentFeeRate   Float    @default(0)
-  otherFeeRate     Float    @default(0)
+  transactionRate  Float    @default(0) @map("paymentFeeRate")
+  extraProgramRate Float    @default(0) @map("otherFeeRate")
+  affiliateRate    Float    @default(0)
+  returnBufferRate Float    @default(0)
   fixedFeePerOrder Int      @default(0)
   packagingCost    Int      @default(0)
+  feeBase          FeeBase  @default(AFTER_VOUCHER)
   items            Item[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt

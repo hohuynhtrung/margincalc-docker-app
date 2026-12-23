@@ -1,32 +1,60 @@
 export type MarginStatus = "SAFE" | "THIN" | "LOSS";
 export type ScenarioKey = "ORIGINAL" | "FLASH_SALE" | "VOUCHER";
+export type FeeGroup = "PLATFORM" | "AFFILIATE" | "RETURN_BUFFER";
+export type FeeBase = "AFTER_VOUCHER" | "BEFORE_VOUCHER";
+export type FeeLineKey =
+  | "COMMISSION"
+  | "TRANSACTION"
+  | "EXTRA_PROGRAM"
+  | "AFFILIATE"
+  | "RETURN_BUFFER"
+  | "FIXED";
+
+export interface FeeLine {
+  key: FeeLineKey;
+  group: FeeGroup;
+  rate: number | null;
+  amount: number;
+}
 
 export interface Platform {
   id: number;
   code: string;
   name: string;
   commissionRate: number;
-  paymentFeeRate: number;
-  otherFeeRate: number;
+  transactionRate: number;
+  extraProgramRate: number;
+  affiliateRate: number;
+  returnBufferRate: number;
   fixedFeePerOrder: number;
   packagingCost: number;
+  feeBase: FeeBase;
 }
 
 export interface Scenario {
   key: ScenarioKey;
+  isAuto: boolean;
   price: number;
   voucher: number;
   revenue: number;
-  fees: number;
+  feeBaseAmount: number;
+  feeLines: FeeLine[];
+  platformFees: number;
+  affiliateFees: number;
+  returnBufferFees: number;
+  totalFees: number;
+  costPrice: number;
+  packagingCost: number;
   netProfit: number;
   marginPercent: number;
   status: MarginStatus;
   breakEvenPrice: number | null;
-  suggestedPrice: number | null;
+  suggestedListingPrice: number | null;
 }
 
 export interface Analysis {
   targetMarginPercent: number;
+  marginBasis: "NET_REVENUE";
   overallStatus: MarginStatus;
   scenarios: Scenario[];
 }

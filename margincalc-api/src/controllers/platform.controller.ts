@@ -20,7 +20,14 @@ export const updatePlatform = async (req: Request, res: Response) => {
   const body = req.body ?? {};
   const data: Record<string, number | string> = {};
 
-  for (const key of ["commissionRate", "paymentFeeRate", "otherFeeRate"]) {
+  const rateKeys = [
+    "commissionRate",
+    "transactionRate",
+    "extraProgramRate",
+    "affiliateRate",
+    "returnBufferRate",
+  ];
+  for (const key of rateKeys) {
     if (body[key] !== undefined) {
       if (typeof body[key] !== "number" || body[key] < 0 || body[key] > 100) {
         res
@@ -42,6 +49,15 @@ export const updatePlatform = async (req: Request, res: Response) => {
       data[key] = body[key];
     }
   }
+  if (body.feeBase !== undefined) {
+    if (body.feeBase !== "AFTER_VOUCHER" && body.feeBase !== "BEFORE_VOUCHER") {
+      res
+        .status(400)
+        .json({ message: "feeBase must be AFTER_VOUCHER or BEFORE_VOUCHER" });
+      return;
+    }
+    data.feeBase = body.feeBase;
+  }
   if (body.name !== undefined) {
     if (typeof body.name !== "string" || !body.name.trim()) {
       res.status(400).json({ message: "name must not be empty" });
@@ -51,6 +67,17 @@ export const updatePlatform = async (req: Request, res: Response) => {
   }
 
   try {
+    const current = await platformService.findById(id);
+    if (!current) {
+      res.status(404).json({ message: "Not found" });
+      return;
+    }
+    const merged = { ...current, ...data } as Record<string, any>;
+    const totalRate = rateKeys.reduce((sum, k) => sum + Number(merged[k]), 0);
+    if (totalRate >= 100) {
+      res.status(400).json({ message: "Tổng các phí theo % phải nhỏ hơn 100" });
+      return;
+    }
     res.status(200).json(await platformService.update(id, data));
   } catch (error) {
     sendError(res, error);

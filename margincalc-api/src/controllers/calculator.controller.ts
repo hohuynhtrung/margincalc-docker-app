@@ -23,11 +23,9 @@ export const calculate = async (req: Request, res: Response) => {
     target !== undefined &&
     (typeof target !== "number" || target <= 0 || target >= 100)
   ) {
-    res
-      .status(400)
-      .json({
-        message: "targetMarginPercent must be a number between 0 and 100",
-      });
+    res.status(400).json({
+      message: "targetMarginPercent must be a number between 0 and 100",
+    });
     return;
   }
 

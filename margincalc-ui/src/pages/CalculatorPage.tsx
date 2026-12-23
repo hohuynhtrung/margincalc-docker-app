@@ -148,7 +148,7 @@ export default function CalculatorPage() {
           </FormField>
           <FormField
             label="Biên lợi nhuận mục tiêu"
-            hint="Dùng để gợi ý giá niêm yết"
+            hint="% trên doanh thu thực nhận (sau voucher), dùng để gợi ý giá niêm yết"
           >
             <NumberInput
               value={targetMargin}

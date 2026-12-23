@@ -6,12 +6,18 @@ export const inputClass =
 interface FieldProps {
   label: string;
   hint?: string;
+  className?: string;
   children: ReactNode;
 }
 
-export default function FormField({ label, hint, children }: FieldProps) {
+export default function FormField({
+  label,
+  hint,
+  className = "",
+  children,
+}: FieldProps) {
   return (
-    <label className="block">
+    <label className={`block ${className}`}>
       <span className="mb-1 block text-sm font-medium text-brand-800">
         {label}
       </span>
