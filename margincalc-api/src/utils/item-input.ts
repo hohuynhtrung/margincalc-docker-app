@@ -1,12 +1,12 @@
 export interface ItemInput {
   name?: string;
   skuCode?: string | null;
+  quantity?: number;
   costPrice?: number;
   listPrice?: number;
   flashSalePrice?: number | null;
   voucherAmount?: number;
   platformId?: number | null;
-  quantity?: number;
 }
 
 const isMoney = (v: unknown): v is number =>

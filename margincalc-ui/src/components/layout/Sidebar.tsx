@@ -9,7 +9,8 @@ const links = [
 
 export default function Sidebar() {
   return (
-    <aside className="flex w-60 shrink-0 flex-col bg-brand-500 text-white">
+    // h-full + overflow-y-auto: cố định theo chiều cao màn hình, chỉ tự cuộn nếu menu dài hơn màn hình
+    <aside className="flex h-full w-60 shrink-0 flex-col overflow-y-auto bg-brand-500 text-white">
       <div className="flex items-center gap-3 px-5 py-6">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-500 text-lg font-bold shadow-sm">
           M

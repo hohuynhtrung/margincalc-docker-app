@@ -1,16 +1,18 @@
 import { Request, Response } from "express";
 import { platformService } from "../services/platform.service";
+import { getUserId } from "../middlewares/auth.middleware";
 import { sendError } from "../utils/http-error";
 
 export const getPlatforms = async (_req: Request, res: Response) => {
   try {
-    res.status(200).json(await platformService.findAll());
+    res.status(200).json(await platformService.findAll(getUserId(res)));
   } catch (error) {
     sendError(res, error);
   }
 };
 
 export const updatePlatform = async (req: Request, res: Response) => {
+  const userId = getUserId(res);
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
     res.status(400).json({ message: "Invalid id" });
@@ -67,7 +69,7 @@ export const updatePlatform = async (req: Request, res: Response) => {
   }
 
   try {
-    const current = await platformService.findById(id);
+    const current = await platformService.findById(id, userId);
     if (!current) {
       res.status(404).json({ message: "Not found" });
       return;
@@ -78,7 +80,7 @@ export const updatePlatform = async (req: Request, res: Response) => {
       res.status(400).json({ message: "Tổng các phí theo % phải nhỏ hơn 100" });
       return;
     }
-    res.status(200).json(await platformService.update(id, data));
+    res.status(200).json(await platformService.update(id, userId, data));
   } catch (error) {
     sendError(res, error);
   }

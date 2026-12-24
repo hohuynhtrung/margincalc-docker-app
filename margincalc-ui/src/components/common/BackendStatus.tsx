@@ -24,7 +24,7 @@ export default function BackendStatus() {
 
   return (
     <div
-      className={`flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-medium ${text}`}
+      className={`flex items-center gap-1 rounded-full bg-brand-50 px-2 py-1.5 text-sm font-medium ${text}`}
     >
       <span className={`h-2.5 w-2.5 rounded-full ${dot}`} />
       {label}

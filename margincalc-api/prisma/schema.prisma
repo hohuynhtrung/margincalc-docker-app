@@ -18,9 +18,37 @@ enum FeeBase {
   BEFORE_VOUCHER
 }
 
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  name          String
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  platforms     Platform[]
+  items         Item[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
 model Platform {
   id               Int      @id @default(autoincrement())
-  code             String   @unique
+  userId           Int?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code             String
   name             String
   commissionRate   Float    @default(0)
   transactionRate  Float    @default(0) @map("paymentFeeRate")
@@ -34,22 +62,27 @@ model Platform {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @default(now()) @updatedAt
 
+  @@unique([userId, code])
   @@map("platforms")
 }
 
 model Item {
   id             Int       @id @default(autoincrement())
+  userId         Int?
+  user           User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name           String
-  skuCode        String?   @unique
+  skuCode        String?
+  quantity       Int       @default(1)
   costPrice      Int       @default(0)
   listPrice      Int       @default(0)
   flashSalePrice Int?
   voucherAmount  Int       @default(0)
   platformId     Int?
-  quantity       Int       @default(1)
   platform       Platform? @relation(fields: [platformId], references: [id])
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @default(now()) @updatedAt
 
+  @@unique([userId, skuCode])
+  @@index([userId])
   @@map("items")
 }

@@ -4,4 +4,4 @@ export interface HealthResponse {
   db: "connected" | "disconnected";
 }
 
-export const getHealth = () => request<HealthResponse>("/health");
+export const getHealth = () => request<HealthResponse>("/health", {}, false);
