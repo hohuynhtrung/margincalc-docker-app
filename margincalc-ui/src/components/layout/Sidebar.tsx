@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { Boxes, Calculator, SlidersHorizontal } from "lucide-react";
+import { Boxes, Calculator, LogOut, SlidersHorizontal } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 const links = [
   { to: "/skus", label: "Danh sách SKU", icon: Boxes },
@@ -8,6 +9,8 @@ const links = [
 ];
 
 export default function Sidebar() {
+  const { user, logout } = useAuth();
+
   return (
     // h-full + overflow-y-auto: cố định theo chiều cao màn hình, chỉ tự cuộn nếu menu dài hơn màn hình
     <aside className="flex h-full w-60 shrink-0 flex-col overflow-y-auto bg-brand-500 text-white">
@@ -39,6 +42,23 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      {/* mt-auto đẩy khối này xuống đáy sidebar */}
+      {user && (
+        <div className="mt-auto border-t border-white/20 p-3">
+          <div className="mb-2 min-w-0 px-3">
+            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <p className="truncate text-xs text-white/80">{user.email}</p>
+          </div>
+          <button
+            onClick={logout}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+          >
+            <LogOut className="h-5 w-5" />
+            Đăng xuất
+          </button>
+        </div>
+      )}
     </aside>
   );
 }
